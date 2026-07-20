@@ -1,0 +1,778 @@
+.creator-card {
+  background: var(--foodie-surface);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  border: 1px solid var(--foodie-border);
+}
+
+.creator-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--foodie-border);
+  position: relative;
+  
+  .creator-header-accent {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--foodie-primary);
+  }
+}
+
+.creator-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--foodie-dark);
+}
+
+.creator-subtitle {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: #707e8c;
+}
+
+.creator-content {
+  padding: 20px;
+}
+
+.photo-placeholder-box {
+  width: 100%;
+  height: 160px;
+  border-radius: 16px;
+  border: 2px dashed #cbd5e1;
+  background-color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: var(--foodie-primary);
+    background-color: rgba(230, 57, 70, 0.02);
+  }
+
+  &.has-photo {
+    border: none;
+  }
+}
+
+.placeholder-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.camera-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  transition: all 0.3s ease;
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.photo-placeholder-box:hover .camera-icon-wrapper {
+  background: rgba(230, 57, 70, 0.1);
+  color: var(--foodie-primary);
+}
+
+.placeholder-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.captured-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-overlay-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(29, 36, 43, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.form-group {
+  margin-top: 16px;
+}
+
+.borderless-input {
+  --background: transparent;
+  --padding-start: 4px;
+  --padding-end: 4px;
+  --border-color: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--foodie-dark);
+  border-bottom: 2px solid var(--foodie-border);
+  transition: border-color 0.3s ease;
+
+  &:focus-within {
+    border-color: var(--foodie-primary);
+  }
+}
+
+.tag-selector-section {
+  margin-top: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tag-selector-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #707e8c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tag-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Custom Tag Pills Styling */
+.tag-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  user-select: none;
+
+  &.selector {
+    cursor: pointer;
+    border: 1px solid transparent;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &.active {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+  }
+
+  &.tag-casero {
+    background-color: rgba(46, 125, 50, 0.08);
+    color: #2e7d32;
+    &.active {
+      background-color: #2e7d32;
+      color: #ffffff;
+    }
+  }
+
+  &.tag-restaurante {
+    background-color: rgba(230, 57, 70, 0.08);
+    color: var(--foodie-primary);
+    &.active {
+      background-color: var(--foodie-primary);
+      color: #ffffff;
+    }
+  }
+
+  &.tag-favorito {
+    background-color: rgba(255, 140, 66, 0.08);
+    color: var(--foodie-secondary);
+    &.active {
+      background-color: var(--foodie-secondary);
+      color: #ffffff;
+    }
+  }
+}
+
+.save-memory-btn {
+  --background: var(--foodie-primary);
+  --background-hover: var(--foodie-primary-tint);
+  --background-activated: var(--foodie-primary);
+  --border-radius: 12px;
+  --box-shadow: 0 4px 12px rgba(230, 57, 70, 0.15);
+  font-weight: 700;
+  height: 48px;
+  margin: 0;
+}
+
+.gallery-section {
+  padding-bottom: 24px;
+}
+
+.gallery-title {
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--foodie-dark);
+
+  .gallery-count {
+    font-size: 14px;
+    font-weight: 500;
+    color: #707e8c;
+  }
+}
+
+.photo-card {
+  background: var(--foodie-surface);
+  border-radius: 16px;
+  overflow: hidden;
+  height: 100%;
+  position: relative;
+  border: 1px solid var(--foodie-border);
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(29, 36, 43, 0.08);
+  }
+}
+
+.share-btn-overlay {
+  position: absolute;
+  top: 10px;
+  right: 48px;
+  z-index: 10;
+  background: rgba(29, 36, 43, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  padding: 0;
+  border-style: solid;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  ion-icon {
+    font-size: 16px;
+  }
+
+  &:hover {
+    background: rgba(255, 140, 66, 0.8);
+    transform: scale(1.1);
+  }
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.delete-btn-overlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  background: rgba(29, 36, 43, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  padding: 0;
+  border-style: solid;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  ion-icon {
+    font-size: 16px;
+  }
+
+  &:hover {
+    background: rgba(230, 57, 70, 0.8);
+    transform: scale(1.1);
+  }
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.photo-image-container {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background-color: #f1f5f9;
+  cursor: pointer;
+}
+
+.photo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.photo-card:hover .photo-image {
+  transform: scale(1.05);
+}
+
+.photo-info {
+  padding: 12px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--foodie-dark);
+  line-height: 1.35;
+}
+
+.photo-date {
+  font-size: 11px;
+  color: #707e8c;
+  margin-top: 2px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.photo-tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+}
+
+// ==========================================
+// ESTILOS SELLO DE FOTOS Y FAVORITAS (S8)
+// ==========================================
+
+.sticker-selector-section {
+  margin-top: 14px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sticker-selector-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #707e8c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sticker-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sticker-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background-color: var(--foodie-surface);
+  color: #506173;
+  opacity: 0.7;
+
+  body.dark-theme & {
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+  }
+
+  &.active {
+    opacity: 1;
+    transform: scale(1.04);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: var(--foodie-primary);
+    
+    &.tag-favorito {
+      background-color: var(--foodie-secondary);
+      color: #ffffff;
+      border-color: var(--foodie-secondary);
+    }
+    
+    &.tag-casero {
+      background-color: #10b981;
+      color: #ffffff;
+      border-color: #10b981;
+    }
+    
+    &.tag-restaurante {
+      background-color: #f59e0b;
+      color: #ffffff;
+      border-color: #f59e0b;
+    }
+  }
+}
+
+/* Tarjeta de Receta Favorita */
+.fav-recipe-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.04);
+  background-color: var(--foodie-dark);
+  cursor: pointer;
+  border: 1px solid var(--foodie-border);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(29, 36, 43, 0.08);
+  }
+}
+
+.fav-recipe-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.fav-recipe-card:hover .fav-recipe-img {
+  transform: scale(1.05);
+}
+
+.fav-recipe-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.85) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fav-recipe-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px;
+  z-index: 2;
+}
+
+.fav-recipe-category {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #38bdf8;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.fav-recipe-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Botón flotante para quitar favoritos */
+.remove-fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  body.dark-theme & {
+    background: rgba(29, 36, 43, 0.85);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  ion-icon {
+    font-size: 16px;
+  }
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+/* Ficha de Receta en Modal (Reutilizada de Tab 1) */
+.recipe-banner-container {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 32px rgba(29, 36, 43, 0.1);
+}
+
+.recipe-banner-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recipe-banner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 30%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+.recipe-banner-details {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  color: #ffffff;
+}
+
+.recipe-area-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #38bdf8;
+  letter-spacing: 0.6px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.recipe-banner-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 850;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.recipe-section {
+  background: var(--foodie-surface);
+  border-radius: 20px;
+  padding: 16px;
+  border: 1px solid var(--foodie-border);
+}
+
+.recipe-section-title {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--foodie-dark);
+}
+
+.ingredient-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ingredient-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.015);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+
+  body.dark-theme & {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.04);
+  }
+
+  ion-checkbox {
+    --size: 18px;
+    --border-width: 2px;
+  }
+
+  .ingredient-measure {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--foodie-secondary);
+    background: rgba(230, 57, 70, 0.07);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+}
+
+.instructions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.instruction-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+
+  .step-number {
+    width: 24px;
+    height: 24px;
+    background: var(--foodie-primary);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .step-text {
+    font-size: 13.5px;
+    color: #506173;
+    line-height: 1.45;
+    font-weight: 500;
+
+    body.dark-theme & {
+      color: #94a3b8;
+    }
+  }
+}
+
+/* Tarjeta de Logros Culinarios */
+.achievements-card {
+  background: var(--foodie-surface);
+  border-radius: 20px;
+  padding: 16px;
+  border: 1px solid var(--foodie-border);
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.04);
+}
+
+.achievements-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.achievement-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 72px;
+  opacity: 0.35;
+  filter: grayscale(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.unlocked {
+    opacity: 1;
+    filter: none;
+    
+    .badge-icon-container {
+      background: rgba(255, 140, 66, 0.12);
+      color: var(--foodie-secondary);
+      border-color: rgba(255, 140, 66, 0.3);
+      box-shadow: 0 4px 12px rgba(255, 140, 66, 0.15);
+      animation: popBadge 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+    
+    .badge-title {
+      color: var(--foodie-dark);
+      font-weight: 750;
+    }
+  }
+}
+
+.badge-icon-container {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.1);
+  color: #64748b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  font-size: 22px;
+}
+
+.badge-title {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #707e8c;
+  line-height: 1.25;
+}
+
+@keyframes popBadge {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1.0);
+  }
+}
+

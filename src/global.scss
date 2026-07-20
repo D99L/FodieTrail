@@ -1,0 +1,195 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Import Google Font 'Plus Jakarta Sans' */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* Set Plus Jakarta Sans as global font family */
+* {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+/* Custom Culinary Palette (Variables System) */
+:root {
+  --foodie-primary: #E63946;
+  --foodie-primary-tint: #F15C68;
+  --foodie-secondary: #FF8C42;
+  --foodie-dark: #1D242B;
+  --foodie-light: #F9FBFC;
+  --foodie-surface: #FFFFFF;
+  --foodie-border: #E9EFF4;
+
+  /* Override standard Ionic colors to blend with brand theme */
+  --ion-color-primary: var(--foodie-primary);
+  --ion-color-primary-rgb: 230, 57, 70;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #ca323e;
+  --ion-color-primary-tint: var(--foodie-primary-tint);
+
+  --ion-color-danger: var(--foodie-primary);
+  --ion-color-danger-rgb: 230, 57, 70;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ca323e;
+  --ion-color-danger-tint: var(--foodie-primary-tint);
+
+  --ion-color-warning: var(--foodie-secondary);
+  --ion-color-warning-rgb: 255, 140, 66;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #e07b3a;
+  --ion-color-warning-tint: #ff9855;
+  
+  --ion-background-color: var(--foodie-light);
+}
+
+/* Glassmorphism Effect */
+.glassmorphism {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+}
+
+/* Depth Layer Shadows */
+.shadow-subtle {
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.04);
+}
+
+.shadow-interactive {
+  box-shadow: 0 16px 36px rgba(29, 36, 43, 0.08);
+}
+
+.shadow-float {
+  box-shadow: 0 20px 48px rgba(29, 36, 43, 0.12);
+}
+
+/* Smooth Easing & Hover Scale/Press Transitions */
+.animate-interactive {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.animate-interactive:active {
+  transform: scale(0.96);
+}
+
+/* Custom Interactive Filter Chips style */
+.filter-chip {
+  margin: 0;
+  font-weight: 600;
+  font-size: 13px;
+  --background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  --color: #ffffff;
+  transition: all 0.2s ease;
+  
+  &.active-chip {
+    --background: #ffffff;
+    color: var(--foodie-primary);
+    --color: var(--foodie-primary);
+  }
+}
+
+/* Dark Theme overrides */
+body.dark-theme {
+  --foodie-light: #121820;
+  --foodie-surface: #1E2630;
+  --foodie-dark: #F9FBFC;
+  --foodie-border: #2C3540;
+
+  --ion-background-color: var(--foodie-light);
+  --ion-text-color: var(--foodie-dark);
+
+  ion-content {
+    --background: var(--foodie-light) !important;
+    --color: var(--foodie-dark) !important;
+  }
+  
+  ion-toolbar {
+    --background: var(--foodie-surface) !important;
+    --color: var(--foodie-dark) !important;
+    --ion-color-step-150: var(--foodie-surface) !important;
+    --ion-color-step-850: var(--foodie-dark) !important;
+  }
+  
+  ion-list-header {
+    --background: var(--foodie-surface) !important;
+    --color: var(--foodie-dark) !important;
+  }
+  
+  ion-searchbar {
+    --background: var(--foodie-surface) !important;
+    --color: var(--foodie-dark) !important;
+    
+    .searchbar-input-container {
+      input {
+        background: var(--foodie-surface) !important;
+        color: var(--foodie-dark) !important;
+      }
+    }
+  }
+  
+  ion-card {
+    --background: var(--foodie-surface) !important;
+    --color: var(--foodie-dark) !important;
+  }
+
+  .map-block, .recipes-block {
+    background: linear-gradient(135deg, var(--foodie-surface) 0%, var(--foodie-light) 100%) !important;
+  }
+
+  .walking-badge {
+    background: rgba(30, 38, 48, 0.9) !important;
+    color: var(--foodie-dark) !important;
+  }
+
+  .filter-chip {
+    --background: var(--foodie-border);
+    color: var(--foodie-dark);
+    --color: var(--foodie-dark);
+    
+    &.active-chip {
+      --background: var(--foodie-primary);
+      color: #ffffff;
+      --color: #ffffff;
+    }
+  }
+}
+

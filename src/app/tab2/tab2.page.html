@@ -1,0 +1,263 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar style="--background: var(--foodie-primary); --color: #ffffff; padding-top: 10px;">
+    <ion-title style="font-weight: 800; font-size: 18px;">Dónde Comer</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" style="--background: var(--foodie-light);">
+  
+  <div class="info-note-container">
+    <p class="info-note-text">
+      📍 Encontramos locales cerca de ti basados en las especialidades gastronómicas que exploraste.
+    </p>
+  </div>
+
+  <div class="map-container shadow-float">
+    <!-- Banner flotante de ruta activa -->
+    <div *ngIf="routePath.length > 0" class="route-banner">
+      <div class="route-info">
+        <h4 class="route-title">📍 Ruta Activa</h4>
+        <p class="route-stats">{{ routeCount }} locales, {{ routeDistanceText }}, {{ routeTimeText }} caminata</p>
+      </div>
+      <button class="route-clear-btn" (click)="clearRoute()" title="Limpiar ruta">
+        <ion-icon name="trash-outline"></ion-icon>
+      </button>
+    </div>
+
+    <!-- El mapa principal usando componente oficial de Angular -->
+    <google-map height="100%" width="100%" [center]="{lat: currentLat, lng: currentLng}" [zoom]="14">
+      
+      <!-- Marcador del usuario -->
+      <map-marker [position]="{lat: currentLat, lng: currentLng}" title="Tu ubicación"></map-marker>
+
+      <!-- Marcadores de restaurantes -->
+      <map-marker *ngFor="let rest of restaurants" 
+                  [position]="rest.position" 
+                  [title]="rest.title"
+                  (mapClick)="openInfoWindow(marker, rest)"
+                  #marker="mapMarker">
+      </map-marker>
+
+      <!-- Polyline de la ruta gastronómica de la semana 7 -->
+      <map-polyline *ngIf="routePath.length > 0 && !isNavigating" [path]="routePath" [options]="polylineOptions"></map-polyline>
+
+      <!-- Polyline de navegación Turn-by-Turn de la semana 8 -->
+      <map-polyline *ngIf="isNavigating && navigationPath.length > 0" [path]="navigationPath" [options]="navPolylineOptions"></map-polyline>
+
+      <!-- Ventana de información (InfoWindow) -->
+      <map-info-window>
+        <div *ngIf="selectedRestaurant" class="map-info-window-card">
+          <div class="infowindow-image-container">
+            <img [src]="selectedRestaurant.image" class="infowindow-image" />
+          </div>
+          <div class="infowindow-content">
+            <h3 class="infowindow-title">{{ selectedRestaurant.title }}</h3>
+            <p class="infowindow-category">{{ selectedRestaurant.category }}</p>
+            
+            <div class="infowindow-meta-row">
+              <span class="infowindow-badge rating">
+                <ion-icon name="star"></ion-icon>
+                <span>{{ selectedRestaurant.rating }}</span>
+              </span>
+              <span class="infowindow-badge walk">
+                <ion-icon name="walk"></ion-icon>
+                <span>{{ selectedRestaurant.time }} min</span>
+              </span>
+              <span class="status-pill" [class.status-open]="selectedRestaurant.id % 4 !== 0" [class.status-closed]="selectedRestaurant.id % 4 === 0">
+                {{ selectedRestaurant.id % 4 !== 0 ? 'Abierto' : 'Cerrado' }}
+              </span>
+            </div>
+
+            <!-- Botones de Acción: Agregar y Navegar -->
+            <div style="margin-top: 10px; display: flex; gap: 8px;">
+              <ion-button size="small" fill="solid" color="primary" 
+                          (click)="addToRoute(selectedRestaurant); $event.stopPropagation();" 
+                          style="font-size: 11px; font-weight: 700; margin: 0; flex: 1; --border-radius: 8px; height: 32px;">
+                <ion-icon name="add-circle-outline" slot="start" style="font-size: 14px;"></ion-icon>
+                Añadir
+              </ion-button>
+              <ion-button size="small" fill="solid" color="success" 
+                          (click)="startNavigation(selectedRestaurant); $event.stopPropagation();" 
+                          style="font-size: 11px; font-weight: 700; margin: 0; flex: 1.2; --border-radius: 8px; height: 32px;">
+                <ion-icon name="navigate-outline" slot="start" style="font-size: 14px;"></ion-icon>
+                Navegar
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </map-info-window>
+      
+    </google-map>
+  </div>
+
+  <div class="list-section">
+    <h2 class="list-header-title">Locales recomendados <span class="list-count">({{ restaurants.length }})</span></h2>
+    <p class="list-header-subtitle">Toca un local para centrarlo en el mapa</p>
+
+    <div class="restaurant-list-container">
+      <div *ngFor="let rest of restaurants" (click)="focusRestaurant(rest)" class="restaurant-list-card animate-interactive">
+        <div class="card-thumbnail-container">
+          <img [src]="rest.image" class="card-thumbnail" />
+        </div>
+        <div class="card-details">
+          <div class="card-title-row">
+            <h3 class="card-title">
+              <ion-icon name="location" class="location-icon"></ion-icon>
+              {{ rest.title }}
+            </h3>
+          </div>
+          <p class="card-category">{{ rest.category }} • Para servir o llevar</p>
+          <div class="card-meta">
+            <span class="meta-rating">
+              <ion-icon name="star"></ion-icon> {{ rest.rating }}
+            </span>
+            <span class="meta-separator">•</span>
+            <span class="meta-time">
+              <ion-icon name="walk-outline"></ion-icon> A {{ rest.time }} min
+            </span>
+            <span class="meta-separator">•</span>
+            <span class="status-pill mini" [class.status-open]="rest.id % 4 !== 0" [class.status-closed]="rest.id % 4 === 0">
+              {{ rest.id % 4 !== 0 ? 'Abierto' : 'Cerrado' }}
+            </span>
+          </div>
+          <!-- Botón Agregar a mi Ruta y Navegar -->
+          <div style="margin-top: 8px; display: flex; gap: 6px;">
+            <ion-button size="small" fill="outline" color="primary" 
+                        (click)="addToRoute(rest); $event.stopPropagation();" 
+                        style="font-size: 11px; font-weight: 700; margin: 0; --border-radius: 6px; height: 28px; flex: 1;">
+              <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+              Añadir
+            </ion-button>
+            <ion-button size="small" fill="solid" color="success" 
+                        (click)="startNavigation(rest); $event.stopPropagation();" 
+                        style="font-size: 11px; font-weight: 700; margin: 0; --border-radius: 6px; height: 28px; flex: 1.2;">
+              <ion-icon name="navigate-outline" slot="start"></ion-icon>
+              Navegar
+            </ion-button>
+          </div>
+        </div>
+        <div class="card-action-arrow">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones Flotantes (ocultos en navegación activa) (S8) -->
+  <ion-fab *ngIf="!isNavigating" vertical="bottom" horizontal="end" slot="fixed" style="margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;">
+    <!-- Botón Historial de Recorridos -->
+    <ion-fab-button style="--background: var(--foodie-secondary);" (click)="openHistory()" class="animate-interactive" title="Ver Historial de Rutas">
+      <ion-icon name="time-outline"></ion-icon>
+    </ion-fab-button>
+    <!-- Botón Recentrar Mapa -->
+    <ion-fab-button style="--background: var(--foodie-primary);" (click)="recenterMap()" class="animate-interactive" title="Recentrar Ubicación">
+      <ion-icon name="locate"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <!-- BANNER SUPERIOR DE INSTRUCCIONES DE NAVEGACIÓN -->
+  <div *ngIf="isNavigating && navigationSteps.length > 0" class="nav-instruction-banner animate-fade-in shadow-float">
+    <div class="nav-icon-container">
+      <ion-icon [name]="navigationSteps[currentStepIndex].icon"></ion-icon>
+    </div>
+    <div class="nav-instruction-details">
+      <h3 class="nav-instruction-text">{{ navigationSteps[currentStepIndex].text }}</h3>
+      <p class="nav-instruction-distance">En {{ navigationSteps[currentStepIndex].distance }}</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD INFERIOR DE NAVEGACIÓN (TURN-BY-TURN) -->
+  <div *ngIf="isNavigating" class="nav-dashboard-container animate-slide-up shadow-float">
+    <!-- Fila de Estadísticas -->
+    <div class="nav-stats-row">
+      <div class="nav-stat-item">
+        <h4 class="nav-stat-value">{{ navTimeText }}</h4>
+        <p class="nav-stat-label">Tiempo</p>
+      </div>
+      <div class="nav-stat-divider"></div>
+      <div class="nav-stat-item">
+        <h4 class="nav-stat-value">{{ navDistanceText }}</h4>
+        <p class="nav-stat-label">Distancia</p>
+      </div>
+      <div class="nav-stat-divider"></div>
+      <div class="nav-stat-item">
+        <h4 class="nav-stat-value">{{ travelMode === 'WALKING' ? 'A pie' : 'En auto' }}</h4>
+        <p class="nav-stat-label">Modo</p>
+      </div>
+    </div>
+
+    <!-- Controles de Simulación de Ruta -->
+    <div class="nav-controls-row">
+      <ion-button size="small" fill="clear" color="medium" (click)="prevStep()" [disabled]="currentStepIndex === 0">
+        <ion-icon name="play-back" slot="icon-only"></ion-icon>
+      </ion-button>
+      
+      <ion-button size="small" [fill]="isSimulationMode ? 'solid' : 'outline'" color="success" (click)="isSimulationMode ? stopSimulation() : startSimulation()">
+        <ion-icon [name]="isSimulationMode ? 'pause' : 'play'" slot="start"></ion-icon>
+        {{ isSimulationMode ? 'Pausar Marcha' : 'Simular Marcha' }}
+      </ion-button>
+
+      <ion-button size="small" fill="clear" color="medium" (click)="nextStep()" [disabled]="currentStepIndex === navigationSteps.length - 1">
+        <ion-icon name="play-forward" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- Botones de Acción Principales -->
+    <div class="nav-actions-row">
+      <ion-button size="medium" fill="outline" color="dark" (click)="toggleVoice()" class="btn-icon-only" title="Activar/Silenciar guía de voz">
+        <ion-icon [name]="isVoiceEnabled ? 'volume-high' : 'volume-mute'"></ion-icon>
+      </ion-button>
+      
+      <ion-button size="medium" fill="outline" color="primary" (click)="toggleTravelMode()" class="btn-icon-only" title="Cambiar modo de viaje">
+        <ion-icon [name]="travelMode === 'WALKING' ? 'walk' : 'car'"></ion-icon>
+      </ion-button>
+
+      <ion-button size="medium" fill="solid" color="danger" (click)="stopNavigation()" style="flex: 1; font-weight: 700; --border-radius: 12px; margin: 0; height: 44px; font-size: 14px;">
+        <ion-icon name="close-circle" slot="start"></ion-icon>
+        Salir de la Ruta
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Modal de Historial de Recorridos (S8) -->
+  <ion-modal [isOpen]="isHistoryModalOpen" 
+             [initialBreakpoint]="0.6" 
+             [breakpoints]="[0.4, 0.6, 0.9]" 
+             [handle]="true"
+             (didDismiss)="closeHistory()">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar style="--background: var(--foodie-surface); --color: var(--foodie-dark);">
+          <ion-title style="font-weight: 800; font-size: 17px; color: var(--foodie-dark);">Historial de Rutas</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeHistory()" style="font-weight: 700; --color: var(--foodie-primary);">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      
+      <ion-content class="ion-padding" style="--background: var(--foodie-light);">
+        
+        <div *ngIf="routeHistory.length === 0" class="ion-text-center" style="margin-top: 40px; color: var(--ion-color-medium);">
+          <ion-icon name="trail-sign-outline" style="font-size: 48px; opacity: 0.5; margin-bottom: 12px; color: var(--foodie-primary);"></ion-icon>
+          <p style="font-weight: 600; font-size: 15px; margin: 0 0 6px 0; color: var(--foodie-dark);">Aún no has completado rutas</p>
+          <p style="font-size: 13px; color: #707e8c; margin: 0 16px; line-height: 1.4;">Simula o camina una ruta hasta llegar a su destino para registrarla en tu historial.</p>
+        </div>
+        
+        <div *ngIf="routeHistory.length > 0" class="history-list">
+          <div *ngFor="let item of routeHistory" class="history-item shadow-subtle animate-interactive">
+            <div class="history-icon-box">
+              <ion-icon name="checkmark-circle" color="success" style="font-size: 24px;"></ion-icon>
+            </div>
+            <div class="history-details" style="padding-left: 10px;">
+              <h4 class="history-title" style="margin: 0; font-size: 14px; font-weight: 800; color: var(--foodie-dark);">{{ item.restaurant }}</h4>
+              <span class="history-date" style="font-size: 11px; color: #707e8c;">{{ item.date }}</span>
+              <p class="history-stats" style="margin: 4px 0 0 0; font-size: 12px; font-weight: 700; color: var(--foodie-secondary);">🏃 {{ item.distance }} • ⏱️ {{ item.duration }}</p>
+            </div>
+          </div>
+        </div>
+
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+  
+</ion-content>

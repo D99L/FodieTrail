@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="cl.duoc.foodietrail" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Foodie Trail</name>
+    <description>Tu ruta gastronómica personal - Foodie Trail</description>
+    <author email="adolfo.leal@duocuc.cl" href="https://duoc.cl">Adolfo Leal</author>
+    <content src="index.html" />
+    <preference name="ScrollEnabled" value="false" />
+    <preference name="android-minSdkVersion" value="24" />
+    <preference name="android-targetSdkVersion" value="36" />
+</widget>

@@ -1,0 +1,44 @@
+<ion-content [fullscreen]="true" class="login-content">
+  <div class="login-container">
+    
+    <!-- Glassmorphic Card Container -->
+    <div class="glass-card animate-interactive">
+      
+      <!-- Brand Logo / Typography -->
+      <div class="brand-container">
+        <div class="logo-circle">
+          <ion-icon name="restaurant"></ion-icon>
+        </div>
+        <h1 class="brand-title">Foodie<span class="accent">Trail</span></h1>
+        <p class="brand-tagline">Tu ruta gastronómica personal</p>
+      </div>
+
+      <!-- Login Form -->
+      <div class="login-form">
+        <ion-item class="custom-input">
+          <ion-icon name="mail-outline" slot="start"></ion-icon>
+          <ion-input type="email" placeholder="Correo Electrónico" [(ngModel)]="email"></ion-input>
+        </ion-item>
+        
+        <ion-item class="custom-input">
+          <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+          <ion-input type="password" placeholder="Contraseña" [(ngModel)]="password"></ion-input>
+        </ion-item>
+
+        <div class="forgot-password">
+          <a href="#">¿Olvidaste tu contraseña?</a>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <ion-button class="btn-login" (click)="login()">
+        <ion-icon slot="start" name="log-in-outline"></ion-icon>
+        Iniciar Sesión
+      </ion-button>
+      
+      <div class="register-link">
+        <p>¿No tienes una cuenta? <a href="#" (click)="register(); $event.preventDefault()">Regístrate</a></p>
+      </div>
+    </div>
+  </div>
+</ion-content>

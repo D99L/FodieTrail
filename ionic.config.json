@@ -1,0 +1,7 @@
+{
+  "name": "app-actividad-5",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

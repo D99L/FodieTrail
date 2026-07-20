@@ -1,0 +1,271 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar style="--background: var(--foodie-primary); --color: #ffffff; padding-top: 10px;">
+    <ion-title>
+      <div style="display: flex; flex-direction: column;">
+        <span style="font-size: 11px; font-weight: 500; opacity: 0.85;">📍 Buscando lugares cerca de ti</span>
+        <span style="font-size: 16px; font-weight: 850;">
+          Tu ubicación actual <ion-icon name="chevron-down-outline" style="font-size: 14px; vertical-align: middle;"></ion-icon>
+        </span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end" style="padding-right: 8px; display: flex; align-items: center; gap: 8px;">
+      <!-- Indicador de red -->
+      <div class="network-badge shadow-subtle" [class.online]="isOnline" [class.offline]="!isOnline">
+        <span class="network-dot"></span>
+        <span class="network-text">{{ isOnline ? 'En Línea' : 'Sin Conexión' }}</span>
+      </div>
+      <ion-button (click)="toggleDarkMode()" style="--color: #ffffff; margin: 0;">
+        <ion-icon [name]="isDarkMode ? 'sunny-outline' : 'moon-outline'" style="font-size: 20px;"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <!-- Barra de Búsqueda estilo PedidosYa -->
+  <ion-toolbar style="--background: var(--foodie-primary);">
+    <ion-searchbar 
+      (ionInput)="handleSearch($event)"
+      placeholder="¿Qué quieres ir a comer hoy?" 
+      mode="ios" 
+      style="padding: 0 16px 12px 16px; --background: #ffffff; --border-radius: 14px; --box-shadow: 0 4px 12px rgba(0,0,0,0.05); font-weight: 500;">
+    </ion-searchbar>
+  </ion-toolbar>
+  <!-- Filtros Avanzados -->
+  <ion-toolbar style="--background: var(--foodie-primary); padding-bottom: 8px;">
+    <div style="display: flex; overflow-x: auto; gap: 8px; padding: 0 16px 8px 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+      <ion-chip 
+        *ngFor="let filter of ['Todos', 'Rating 4.5+', 'Cercanos (< 1km)', 'Abierto ahora']" 
+        [class.active-chip]="selectedFilter === filter"
+        class="filter-chip"
+        (click)="selectFilter(filter)">
+        <ion-label>{{ filter }}</ion-label>
+      </ion-chip>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" style="--background: var(--foodie-light);">
+  
+  <div *ngIf="errorMessage" style="background: var(--foodie-secondary); color: #ffffff; padding: 12px; text-align: center; font-weight: bold; font-size: 14px;">
+    <ion-icon name="warning-outline" style="vertical-align: middle; margin-right: 6px;"></ion-icon>
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading" class="ion-padding-top">
+
+    <!-- Tarjeta Especial: Recomendación del Chef (S8) -->
+    <div *ngIf="chefPickMeal" (click)="openRecipeDetail(chefPickMeal.idMeal)" class="chef-pick-card animate-interactive shadow-subtle" style="margin: 0 16px 20px 16px;">
+      <img [src]="chefPickMeal.strMealThumb" class="chef-pick-bg" />
+      <div class="chef-pick-gradient"></div>
+      <span class="chef-badge">👨‍🍳 Sugerencia del Chef</span>
+      <div class="chef-pick-content">
+        <h2 class="chef-pick-title">{{ chefPickMeal.strMeal }}</h2>
+        <p class="chef-pick-desc">Toca para ver ingredientes y preparación</p>
+      </div>
+    </div>
+    
+    <!-- Cuadrícula de Acciones Principales (Grid) -->
+    <ion-grid style="padding: 0 16px 20px 16px;">
+      <ion-row style="margin: 0 -8px;">
+        <!-- Bloque Ver Mapa -->
+        <ion-col size="6" style="padding: 0 8px;">
+          <div (click)="goToMapTab()" class="action-block map-block animate-interactive shadow-subtle">
+            <span class="badge">Nuevo</span>
+            <h3>Ver Mapa<br>de Locales</h3>
+            <img src="assets/icon/favicon.png" />
+          </div>
+        </ion-col>
+        <!-- Bloque Descubrir -->
+        <ion-col size="6" style="padding: 0 8px;">
+          <div class="action-block recipes-block animate-interactive shadow-subtle">
+            <h3>Descubrir<br>Recetas</h3>
+            <img src="assets/icon/favicon.png" />
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Carrusel de Categorías Cuadradas -->
+    <div style="padding: 0 16px; margin-bottom: 25px;">
+      <h2 style="font-size: 18px; font-weight: 800; color: var(--foodie-dark); margin: 0 0 15px 0; letter-spacing: -0.3px;">Explorar Categorías</h2>
+      <div style="display: flex; overflow-x: auto; gap: 12px; padding-bottom: 10px; scrollbar-width: none;">
+        <div *ngFor="let cat of categories" (click)="openCategory(cat.strCategory)" class="category-square animate-interactive">
+          <img [src]="cat.strCategoryThumb" class="category-img" />
+          <div class="category-overlay">
+            <span>{{ categoryTranslations[cat.strCategory] || cat.strCategory }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado de Carga: Skeletons -->
+    <div *ngIf="restaurants.length === 0" style="padding: 0 16px; margin-bottom: 20px;">
+      <h2 style="font-size: 18px; font-weight: 800; color: var(--foodie-dark); margin: 0 0 15px 0;"><ion-skeleton-text animated style="width: 50%; height: 20px; border-radius: 4px;"></ion-skeleton-text></h2>
+      
+      <div class="restaurant-card" *ngFor="let i of [1,2,3]">
+        <div class="restaurant-image-container">
+          <ion-skeleton-text animated style="width: 100%; height: 100%;"></ion-skeleton-text>
+        </div>
+        <div class="restaurant-info">
+          <ion-skeleton-text animated style="width: 80%; height: 18px; margin-bottom: 8px; border-radius: 4px;"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 50%; height: 14px; margin-bottom: 8px; border-radius: 4px;"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 30%; height: 12px; border-radius: 4px;"></ion-skeleton-text>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista Vertical "Lugares Destacados para Comer" -->
+    <div *ngIf="restaurants.length > 0" style="padding: 0 16px; margin-bottom: 24px;">
+      <h2 style="font-size: 18px; font-weight: 800; color: var(--foodie-dark); margin: 0 0 15px 0; letter-spacing: -0.3px;">Lugares Recomendados</h2>
+      
+      <div *ngIf="filteredRestaurants.length === 0" style="text-align: center; padding: 40px 20px; color: #707e8c;">
+        <ion-icon name="search-outline" style="font-size: 48px; opacity: 0.5; margin-bottom: 12px;"></ion-icon>
+        <p style="font-size: 14px; font-weight: 600; margin: 0;">No encontramos locales con esa búsqueda.</p>
+      </div>
+
+      <div *ngFor="let rest of filteredRestaurants" (click)="goToMap(rest)" class="restaurant-card animate-interactive">
+        <div class="restaurant-image-container">
+          <img [src]="rest.image" class="restaurant-image" />
+          <div class="walking-badge">
+            <ion-icon name="walk-outline"></ion-icon> A {{ rest.time }} min caminando
+          </div>
+        </div>
+        <div class="restaurant-info">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+            <h2 class="restaurant-title">{{ rest.title }}</h2>
+            <div class="rating-badge">
+              <ion-icon name="star"></ion-icon> {{ rest.rating }}
+            </div>
+          </div>
+          <p class="restaurant-category">{{ rest.category }} • Para servir o llevar</p>
+          <div class="delivery-info">
+            <ion-icon name="storefront-outline" style="font-size: 14px;"></ion-icon> Abierto ahora
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal para mostrar las recetas de la categoría (Sheet Modal moderno) -->
+  <ion-modal [isOpen]="isModalOpen" 
+             [initialBreakpoint]="0.75" 
+             [breakpoints]="[0.5, 0.75, 0.95]" 
+             [handle]="true"
+             (didDismiss)="closeModal()">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar style="--background: var(--foodie-surface); --color: var(--foodie-dark);">
+          <ion-title style="font-weight: 800; font-size: 18px; color: var(--foodie-dark);">Platillos: {{ categoryTranslations[selectedCategoryName] || selectedCategoryName }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeModal()" style="font-weight: 700; --color: var(--foodie-primary);">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      
+      <ion-content class="ion-padding" style="--background: var(--foodie-light);">
+        
+        <div *ngIf="isLoadingMeals" class="ion-text-center" style="margin-top: 40px;">
+          <ion-spinner name="crescent" style="--color: var(--foodie-primary);"></ion-spinner>
+          <p style="color: #707e8c; font-size: 14px; margin-top: 8px; font-weight: 500;">Buscando especialidades gastronómicas...</p>
+        </div>
+
+        <ion-grid *ngIf="!isLoadingMeals" style="padding: 0;">
+          <ion-row style="margin: 0 -8px;">
+            <ion-col size="6" *ngFor="let meal of categoryMeals" style="padding: 8px;">
+              <div (click)="openRecipeDetail(meal.idMeal)" class="meal-card animate-interactive shadow-subtle">
+                <img [src]="meal.strMealThumb" class="meal-image" />
+                <div class="meal-gradient-overlay"></div>
+                <div class="meal-info-overlay">
+                  <h3 class="meal-title">{{ meal.strMeal }}</h3>
+                </div>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Modal Interactivo para Ficha de Detalle de Receta (S8) -->
+  <ion-modal [isOpen]="isRecipeModalOpen" 
+             [initialBreakpoint]="0.85" 
+             [breakpoints]="[0.5, 0.85, 0.95]" 
+             [handle]="true"
+             (didDismiss)="closeRecipeModal()">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar style="--background: var(--foodie-surface); --color: var(--foodie-dark);">
+          <ion-title style="font-weight: 800; font-size: 17px; color: var(--foodie-dark);">Detalle del Platillo</ion-title>
+          <ion-buttons slot="end">
+            <!-- Botón Favorito (Corazón) -->
+            <ion-button *ngIf="selectedRecipe" (click)="toggleFavoriteRecipe(selectedRecipe)" style="margin-right: 8px;">
+              <ion-icon slot="icon-only" [name]="isRecipeFavorite(selectedRecipe.idMeal) ? 'heart' : 'heart-outline'" [color]="isRecipeFavorite(selectedRecipe.idMeal) ? 'danger' : 'medium'" style="font-size: 24px;"></ion-icon>
+            </ion-button>
+            <ion-button (click)="closeRecipeModal()" style="font-weight: 700; --color: var(--foodie-primary);">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding" style="--background: var(--foodie-light);">
+        <!-- Estado de Carga -->
+        <div *ngIf="isLoadingRecipe" class="ion-text-center" style="margin-top: 50px;">
+          <ion-spinner name="crescent" style="--color: var(--foodie-primary);"></ion-spinner>
+          <p style="color: #707e8c; font-size: 14px; margin-top: 8px; font-weight: 500;">Cargando secretos de cocina...</p>
+        </div>
+
+        <!-- Contenido de la Receta -->
+        <div *ngIf="!isLoadingRecipe && selectedRecipe">
+          <!-- Cabecera / Banner del Platillo -->
+          <div class="recipe-banner-container">
+            <img [src]="selectedRecipe.strMealThumb" class="recipe-banner-image" />
+            <div class="recipe-banner-overlay"></div>
+            <div class="recipe-banner-details">
+              <span class="recipe-area-badge">{{ selectedRecipe.strArea }} • {{ selectedRecipe.strCategory }}</span>
+              <h2 class="recipe-banner-title">{{ selectedRecipe.strMeal }}</h2>
+            </div>
+          </div>
+
+          <!-- Listado de Ingredientes -->
+          <div class="recipe-section shadow-subtle">
+            <h3 class="recipe-section-title">
+              <ion-icon name="list-circle-outline" style="vertical-align: middle; margin-right: 6px; color: var(--foodie-primary);"></ion-icon>
+              Ingredientes Necesarios
+            </h3>
+            <p style="font-size: 12px; color: #707e8c; margin: 0 0 12px 0;">Marca los ingredientes que ya tengas listos:</p>
+            
+            <div class="ingredient-list">
+              <div *ngFor="let ing of selectedRecipe.ingredientsList" class="ingredient-item animate-interactive">
+                <ion-checkbox mode="md" color="success" style="--border-radius: 6px; font-size: 14px; font-weight: 550; color: var(--foodie-dark);">
+                  {{ ing.name }}
+                </ion-checkbox>
+                <span class="ingredient-measure">{{ ing.measure }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pasos de Preparación -->
+          <div class="recipe-section shadow-subtle" style="margin-top: 16px;">
+            <h3 class="recipe-section-title">
+              <ion-icon name="restaurant-outline" style="vertical-align: middle; margin-right: 6px; color: var(--foodie-primary);"></ion-icon>
+              Instrucciones de Preparación
+            </h3>
+            <div class="instructions-list">
+              <div *ngFor="let step of selectedRecipe.instructionsSteps; let idx = index" class="instruction-step">
+                <div class="step-number">{{ idx + 1 }}</div>
+                <div class="step-text">{{ step }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enlace de video de Youtube -->
+          <div *ngIf="selectedRecipe.strYoutube" style="margin-top: 20px; margin-bottom: 20px;">
+            <ion-button expand="block" fill="solid" color="danger" [href]="selectedRecipe.strYoutube" target="_blank" style="--border-radius: 12px; font-weight: 700; height: 46px; font-size: 14px;">
+              <ion-icon name="logo-youtube" slot="start" style="font-size: 20px;"></ion-icon>
+              Ver Tutorial en Video
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

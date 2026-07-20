@@ -1,0 +1,22 @@
+{
+  "posts": [
+    {
+      "id": "1",
+      "title": "Primer Post Local",
+      "body": "Este es un post de prueba creado localmente en db.json para la actividad."
+    },
+    {
+      "id": "2",
+      "title": "Segundo Post",
+      "body": "Consumiendo datos simulados con json-server."
+    },
+    {
+      "title": "Post de prueba E2E",
+      "body": "Este post fue creado por el agente de pruebas automatizadas.",
+      "id": "DoVe8Dn"
+    }
+  ],
+  "profile": {
+    "name": "typicode"
+  }
+}

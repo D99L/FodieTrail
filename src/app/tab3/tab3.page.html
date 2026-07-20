@@ -1,0 +1,297 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar style="--background: var(--foodie-primary); --color: #ffffff; padding-top: 10px;">
+    <ion-title style="font-weight: 800; font-size: 18px;">Rincón Gastronómico</ion-title>
+  </ion-toolbar>
+  <!-- Selector de segmentos S8 -->
+  <ion-toolbar style="--background: var(--foodie-primary); padding-bottom: 8px;">
+    <ion-segment [(ngModel)]="activeSegment" mode="ios" style="margin: 0 16px; width: calc(100% - 32px); --background: rgba(255,255,255,0.15); --color: #ffffff; --color-checked: var(--foodie-primary); --background-checked: #ffffff; font-weight: 700;">
+      <ion-segment-button value="memories" style="--border-radius: 8px;">
+        <ion-label style="font-size: 12.5px;">📸 Mis Memorias</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="recipes" style="--border-radius: 8px;">
+        <ion-label style="font-size: 12.5px;">❤️ Recetas Favoritas</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding" style="--background: var(--foodie-light);">
+
+  <!-- Sección de Logros Culinarios (S8) -->
+  <div class="achievements-card shadow-subtle">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="margin: 0; font-size: 14px; font-weight: 850; color: var(--foodie-dark); letter-spacing: -0.3px; text-transform: uppercase;">🏆 Mis Logros Foodie</h3>
+      <span style="font-size: 11.5px; font-weight: 750; color: var(--foodie-primary); background: rgba(230, 57, 70, 0.08); padding: 3px 8px; border-radius: 6px;">
+        {{ getUnlockedCount() }} / 4
+      </span>
+    </div>
+    
+    <div class="achievements-row">
+      <div *ngFor="let ach of achievements" class="achievement-badge animate-interactive" [class.unlocked]="ach.unlocked" [title]="ach.desc">
+        <div class="badge-icon-container">
+          <ion-icon [name]="ach.icon"></ion-icon>
+        </div>
+        <span class="badge-title">{{ ach.title }}</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- SECCIÓN DIARIO / MEMORIAS -->
+  <div *ngIf="activeSegment === 'memories'">
+    <div class="creator-card shadow-subtle">
+    <div class="creator-header">
+      <div class="creator-header-accent"></div>
+      <div style="padding-left: 12px;">
+        <h2 class="creator-title">Registrar Platillo</h2>
+        <p class="creator-subtitle">Agrega una foto y detalles de tu experiencia</p>
+      </div>
+    </div>
+
+    <div class="creator-content">
+      <!-- Camera trigger & Image Preview -->
+      <div class="photo-placeholder-box" (click)="capturePhoto()" [class.has-photo]="tempPhotoUrl !== null">
+        <div *ngIf="!tempPhotoUrl" class="placeholder-trigger">
+          <div class="camera-icon-wrapper">
+            <ion-icon name="camera"></ion-icon>
+          </div>
+          <span class="placeholder-text">Toma o sube una foto</span>
+        </div>
+        <img *ngIf="tempPhotoUrl" [src]="tempPhotoUrl" class="captured-preview" />
+        <div *ngIf="tempPhotoUrl" class="photo-overlay-badge">
+          <ion-icon name="camera-reverse-outline"></ion-icon> Cambiar Foto
+        </div>
+      </div>
+
+      <!-- Input Form -->
+      <div class="form-group">
+        <ion-input type="text" 
+                   placeholder="¿Cómo se llama el platillo?" 
+                   [(ngModel)]="tempTitle"
+                   class="borderless-input">
+        </ion-input>
+      </div>
+
+      <!-- Preset Tags Selector -->
+      <div class="tag-selector-section">
+        <span class="tag-selector-label">Etiquetas:</span>
+        <div class="tag-pills-row">
+          <span *ngFor="let tag of presetTags" 
+                (click)="toggleTag(tag)" 
+                class="tag-pill selector" 
+                [class.active]="selectedTags[tag]"
+                [class.tag-casero]="tag === '#Casero'"
+                [class.tag-restaurante]="tag === '#Restaurante'"
+                [class.tag-favorito]="tag === '#Favorito'">
+            {{ tag }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Selector de Sello Decorativo (S8) -->
+      <div *ngIf="tempPhotoUrl" class="sticker-selector-section">
+        <span class="sticker-selector-label">Estampar Sello Gastronómico:</span>
+        <div class="sticker-pills-row">
+          <span class="sticker-pill" [class.active]="selectedSticker === 'none'" (click)="selectedSticker = 'none'">
+            Ninguno
+          </span>
+          <span class="sticker-pill tag-favorito" [class.active]="selectedSticker === 'exquisito'" (click)="selectedSticker = 'exquisito'">
+            🔴 Exquisito
+          </span>
+          <span class="sticker-pill tag-casero" [class.active]="selectedSticker === 'casero'" (click)="selectedSticker = 'casero'">
+            🟢 Casero
+          </span>
+          <span class="sticker-pill tag-restaurante" [class.active]="selectedSticker === 'top'" (click)="selectedSticker = 'top'">
+            🟡 Receta Top
+          </span>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <ion-button expand="block" 
+                  [disabled]="!tempPhotoUrl || !tempTitle.trim()" 
+                  (click)="saveMemory()" 
+                  class="save-memory-btn animate-interactive">
+        <ion-icon slot="start" name="bookmark-outline"></ion-icon>
+        Guardar en mi Diario
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Galería de Fotos -->
+  <div class="gallery-section" *ngIf="photos.length > 0">
+    <h2 class="gallery-title">Mis Experiencias <span class="gallery-count">({{ photos.length }})</span></h2>
+    
+    <ion-grid style="padding: 0;">
+      <ion-row style="margin: 0 -8px;">
+        <ion-col size="6" *ngFor="let p of photos; let i = index" style="padding: 8px;">
+          <div class="photo-card shadow-subtle">
+            
+            <!-- Circular Share Action Overlay with blur -->
+            <button class="share-btn-overlay" (click)="shareMemory(p); $event.stopPropagation();">
+              <ion-icon name="share-social-outline"></ion-icon>
+            </button>
+            
+            <!-- Circular Delete Action Overlay with blur -->
+            <button class="delete-btn-overlay" (click)="confirmDelete(i); $event.stopPropagation();">
+              <ion-icon name="trash"></ion-icon>
+            </button>
+            
+            <!-- Image container -->
+            <div class="photo-image-container" (click)="viewPhoto(p.url)">
+              <img [src]="p.url" class="photo-image" />
+            </div>
+
+            <!-- Header Info -->
+            <div class="photo-info">
+              <h3 class="photo-title">{{ p.name }}</h3>
+              <span class="photo-date">{{ p.date }}</span>
+              
+              <!-- Tags list -->
+              <div class="photo-tags-container" *ngIf="p.tags && p.tags.length > 0">
+                <span *ngFor="let t of p.tags" 
+                      class="tag-pill"
+                      [class.tag-casero]="t === '#Casero'"
+                      [class.tag-restaurante]="t === '#Restaurante'"
+                      [class.tag-favorito]="t === '#Favorito'">
+                  {{ t }}
+                </span>
+              </div>
+            </div>
+            
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+  
+  </div> <!-- Fin de SECCIÓN DIARIO / MEMORIAS -->
+
+  <!-- SECCIÓN RECETAS FAVORITAS (S8) -->
+  <div *ngIf="activeSegment === 'recipes'">
+    <h2 class="gallery-title" style="margin-top: 10px;" *ngIf="favoriteRecipes.length > 0">Recetas Guardadas <span class="gallery-count">({{ favoriteRecipes.length }})</span></h2>
+    
+    <div *ngIf="favoriteRecipes.length === 0" class="ion-text-center" style="margin-top: 60px; color: var(--ion-color-medium);">
+      <ion-icon name="heart-dislike-outline" style="font-size: 52px; opacity: 0.45; margin-bottom: 12px; color: var(--foodie-primary);"></ion-icon>
+      <p style="font-weight: 600; font-size: 15px; color: var(--foodie-dark); margin: 0 0 6px 0;">Tu estante de favoritas está vacío</p>
+      <p style="font-size: 13px; color: #707e8c; margin: 0 16px; line-height: 1.4;">Explora platillos internacionales en la pestaña "Explorar" y marca el corazón para guardarlos aquí y verlos sin conexión.</p>
+    </div>
+
+    <ion-grid *ngIf="favoriteRecipes.length > 0" style="padding: 0;">
+      <ion-row style="margin: 0 -8px;">
+        <ion-col size="6" *ngFor="let recipe of favoriteRecipes" style="padding: 8px;">
+          <div class="fav-recipe-card shadow-subtle animate-interactive" (click)="openRecipeDetail(recipe)">
+            
+            <!-- Botón Eliminar de Favoritos -->
+            <button class="remove-fav-btn" (click)="removeFavoriteRecipe(recipe.idMeal); $event.stopPropagation();" title="Quitar de favoritos">
+              <ion-icon name="heart" color="danger"></ion-icon>
+            </button>
+
+            <img [src]="recipe.strMealThumb" class="fav-recipe-img" />
+            <div class="fav-recipe-overlay"></div>
+            <div class="fav-recipe-info">
+              <span class="fav-recipe-category">{{ recipe.strCategory }}</span>
+              <h3 class="fav-recipe-title">{{ recipe.strMeal }}</h3>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <!-- Visor de Fotos Pantalla Completa -->
+  <ion-modal [isOpen]="selectedPhoto !== null" (didDismiss)="closePhoto()" style="--background: rgba(0,0,0,0.95);">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar style="--background: transparent; --color: white;">
+          <ion-buttons slot="end">
+            <ion-button color="light" (click)="closePhoto()">
+              <ion-icon name="close" style="font-size: 26px;"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content style="--background: transparent; display: flex; align-items: center; justify-content: center;">
+        <div style="height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px;">
+          <img [src]="selectedPhoto" style="max-width: 100%; max-height: 80vh; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.8);" />
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Modal Interactivo para Ficha de Detalle de Receta Guardada (S8) -->
+  <ion-modal [isOpen]="isRecipeModalOpen" 
+             [initialBreakpoint]="0.85" 
+             [breakpoints]="[0.5, 0.85, 0.95]" 
+             [handle]="true"
+             (didDismiss)="closeRecipeModal()">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar style="--background: var(--foodie-surface); --color: var(--foodie-dark);">
+          <ion-title style="font-weight: 800; font-size: 17px; color: var(--foodie-dark);">Detalle del Platillo</ion-title>
+          <ion-buttons slot="end">
+            <!-- Botón Favorito (Corazón para eliminar directamente) -->
+            <ion-button *ngIf="selectedRecipe" (click)="removeFavoriteRecipe(selectedRecipe.idMeal); closeRecipeModal();" style="margin-right: 8px;">
+              <ion-icon slot="icon-only" name="heart" color="danger" style="font-size: 24px;"></ion-icon>
+            </ion-button>
+            <ion-button (click)="closeRecipeModal()" style="font-weight: 700; --color: var(--foodie-primary);">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding" style="--background: var(--foodie-light);">
+        <div *ngIf="selectedRecipe">
+          <!-- Cabecera / Banner del Platillo -->
+          <div class="recipe-banner-container">
+            <img [src]="selectedRecipe.strMealThumb" class="recipe-banner-image" />
+            <div class="recipe-banner-overlay"></div>
+            <div class="recipe-banner-details">
+              <span class="recipe-area-badge">{{ selectedRecipe.strArea }} • {{ selectedRecipe.strCategory }}</span>
+              <h2 class="recipe-banner-title">{{ selectedRecipe.strMeal }}</h2>
+            </div>
+          </div>
+
+          <!-- Listado de Ingredientes -->
+          <div class="recipe-section shadow-subtle">
+            <h3 class="recipe-section-title">
+              <ion-icon name="list-circle-outline" style="vertical-align: middle; margin-right: 6px; color: var(--foodie-primary);"></ion-icon>
+              Ingredientes Necesarios
+            </h3>
+            <p style="font-size: 12px; color: #707e8c; margin: 0 0 12px 0;">Marca los ingredientes que ya tengas listos:</p>
+            
+            <div class="ingredient-list">
+              <div *ngFor="let ing of selectedRecipe.ingredientsList" class="ingredient-item animate-interactive">
+                <ion-checkbox mode="md" color="success" style="--border-radius: 6px; font-size: 14px; font-weight: 550; color: var(--foodie-dark);">
+                  {{ ing.name }}
+                </ion-checkbox>
+                <span class="ingredient-measure">{{ ing.measure }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pasos de Preparación -->
+          <div class="recipe-section shadow-subtle" style="margin-top: 16px;">
+            <h3 class="recipe-section-title">
+              <ion-icon name="restaurant-outline" style="vertical-align: middle; margin-right: 6px; color: var(--foodie-primary);"></ion-icon>
+              Instrucciones de Preparación
+            </h3>
+            <div class="instructions-list">
+              <div *ngFor="let step of selectedRecipe.instructionsSteps; let idx = index" class="instruction-step">
+                <div class="step-number">{{ idx + 1 }}</div>
+                <div class="step-text">{{ step }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enlace de video de Youtube -->
+          <div *ngIf="selectedRecipe.strYoutube" style="margin-top: 20px; margin-bottom: 20px;">
+            <ion-button expand="block" fill="solid" color="danger" [href]="selectedRecipe.strYoutube" target="_blank" style="--border-radius: 12px; font-weight: 700; height: 46px; font-size: 14px;">
+              <ion-icon name="logo-youtube" slot="start" style="font-size: 20px;"></ion-icon>
+              Ver Video en YouTube
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

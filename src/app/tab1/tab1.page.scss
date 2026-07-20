@@ -1,0 +1,553 @@
+/* Cuadrícula de Acciones (Grid superior) */
+.action-block {
+  background: var(--foodie-surface);
+  border-radius: 16px;
+  padding: 16px;
+  height: 110px;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--foodie-dark);
+    line-height: 1.25;
+    z-index: 2;
+  }
+
+  img {
+    width: 48px;
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    opacity: 0.15;
+    transition: transform 0.3s ease;
+    z-index: 1;
+  }
+
+  &:hover {
+    box-shadow: 0 16px 36px rgba(29, 36, 43, 0.08);
+    transform: translateY(-2px);
+    
+    img {
+      transform: scale(1.1) rotate(-8deg);
+      opacity: 0.25;
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.map-block {
+  border-left: 4px solid var(--foodie-primary);
+  background: linear-gradient(135deg, #ffffff 0%, #fff5f5 100%);
+}
+
+.recipes-block {
+  border-left: 4px solid var(--foodie-secondary);
+  background: linear-gradient(135deg, #ffffff 0%, #fff9f5 100%);
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--foodie-primary);
+  color: white;
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 30px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  z-index: 2;
+}
+
+/* Carrusel de Categorías Cuadradas */
+.category-square {
+  min-width: 100px;
+  height: 100px;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.04);
+  background: #eaeaea;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+
+  .category-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(29, 36, 43, 0.08);
+    
+    .category-img {
+      transform: scale(1.08);
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.category-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(29, 36, 43, 0.95) 0%, transparent 100%);
+  padding: 24px 8px 10px 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -0.2px;
+}
+
+/* Tarjetas de Restaurantes */
+.restaurant-card {
+  background: var(--foodie-surface);
+  border-radius: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.04);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--foodie-border);
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(29, 36, 43, 0.08);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.restaurant-image-container {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+}
+
+.restaurant-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.restaurant-card:hover .restaurant-image {
+  transform: scale(1.04);
+}
+
+.walking-badge {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--foodie-dark);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.restaurant-info {
+  padding: 16px;
+}
+
+.restaurant-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--foodie-dark);
+  margin: 0;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 140, 66, 0.1);
+  color: var(--foodie-secondary);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.restaurant-category {
+  font-size: 13px;
+  color: #707e8c;
+  margin: 6px 0 12px 0;
+}
+
+.delivery-info {
+  font-size: 12px;
+  color: #2e7d32;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Modales y Meal Cards de Revista Editorial */
+.meal-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(29, 36, 43, 0.05);
+  background-color: var(--foodie-dark);
+  cursor: pointer;
+}
+
+.meal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.meal-card:hover .meal-image {
+  transform: scale(1.06);
+}
+
+.meal-gradient-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.85) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.meal-info-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px;
+  z-index: 2;
+}
+
+.meal-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+// ==========================================
+// ESTILOS DE RED Y DETALLES DE RECETAS (S8)
+// ==========================================
+
+.network-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+
+  &.online {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    
+    .network-dot {
+      background-color: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+  }
+
+  &.offline {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    
+    .network-dot {
+      background-color: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+  }
+
+  .network-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulseGlow 1.8s infinite ease-in-out;
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+}
+
+/* Ficha de Receta en Modal */
+.recipe-banner-container {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 32px rgba(29, 36, 43, 0.1);
+}
+
+.recipe-banner-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recipe-banner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 30%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+.recipe-banner-details {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  color: #ffffff;
+}
+
+.recipe-area-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #38bdf8;
+  letter-spacing: 0.6px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.recipe-banner-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 850;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Secciones de Receta */
+.recipe-section {
+  background: var(--foodie-surface);
+  border-radius: 20px;
+  padding: 16px;
+  border: 1px solid var(--foodie-border);
+}
+
+.recipe-section-title {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--foodie-dark);
+}
+
+/* Lista de Ingredientes */
+.ingredient-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ingredient-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.015);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  
+  body.dark-theme & {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.04);
+  }
+
+  ion-checkbox {
+    --size: 18px;
+    --border-width: 2px;
+  }
+
+  .ingredient-measure {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--foodie-secondary);
+    background: rgba(230, 57, 70, 0.07);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+}
+
+/* Lista de Instrucciones */
+.instructions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.instruction-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+
+  .step-number {
+    width: 24px;
+    height: 24px;
+    background: var(--foodie-primary);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .step-text {
+    font-size: 13.5px;
+    color: #506173;
+    line-height: 1.45;
+    font-weight: 500;
+    
+    body.dark-theme & {
+      color: #94a3b8;
+    }
+  }
+}
+
+/* Tarjeta de Sugerencia del Chef */
+.chef-pick-card {
+  position: relative;
+  height: 150px;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px rgba(230, 57, 70, 0.08);
+}
+
+.chef-pick-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  transition: transform 0.5s ease;
+}
+
+.chef-pick-card:hover .chef-pick-bg {
+  transform: scale(1.04);
+}
+
+.chef-pick-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(230, 57, 70, 0.1) 0%, rgba(0, 0, 0, 0.8) 100%);
+  z-index: 2;
+}
+
+.chef-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  background: var(--foodie-primary);
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3);
+}
+
+.chef-pick-content {
+  position: relative;
+  z-index: 3;
+  color: #ffffff;
+}
+
+.chef-pick-title {
+  margin: 0 0 4px 0;
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.chef-pick-desc {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  letter-spacing: 0.2px;
+}
+
