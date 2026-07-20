@@ -123,7 +123,5 @@ Este proceso ejecuta:
 4. Generación y firma segura con `apksigner` y `zipalign`.
 5. Salida del empaquetado optimizado en `app-release-final.apk` listo para Google Play Console.
 
-Consulta [Ficha_Play_Store.md](./Ficha_Play_Store.md) para revisar los lineamientos editoriales, configuración PEGI 3 y declaraciones de privacidad (Data Safety) presentados a la tienda.
-
 ---
 > Proyecto desarrollado para la **Evaluación Final Transversal (EFT)** de Programación de Aplicaciones Móviles.
